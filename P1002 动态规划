@@ -1,0 +1,73 @@
+//P1002 [NOIP 2002 普及组] 过河卒
+
+/*
+动态规划的核心叫状态转移
+dp[i][j] = dp[i-1][j] + dp[i][j-1]
+是雷区就把路径数重置为零
+*/
+
+
+#include<stdio.h>
+long long dp[25][25];               //全局数组+防止爆栈，路径数会随总步数增长而爆炸式增长
+
+int main()
+{
+    int n, m, c1, c2;
+    scanf("%d %d %d %d", &n, &m, &c1, &c2);
+
+    for (int i = 0;i <= n;i++)
+    {
+        for (int j = 0;j <= m;j++)
+        {
+            dp[i][j] = 0;               //全数组初始化为0
+        }
+    }
+
+    dp[c1][c2] = -1;
+    if (c1 - 2 >= 0 && c2 - 1 >= 0) dp[c1 - 2][c2 - 1] = -1;
+    if (c1 - 1 >= 0 && c2 - 2 >= 0) dp[c1 - 1][c2 - 2] = -1;
+    if (c1 - 2 >= 0 && c2 + 1 <= m) dp[c1 - 2][c2 + 1] = -1;
+    if (c1 - 1 >= 0 && c2 + 2 <= m) dp[c1 - 1][c2 + 2] = -1;
+    if (c1 + 1 <= n && c2 - 2 >= 0) dp[c1 + 1][c2 - 2] = -1;
+    if (c1 + 2 <= n && c2 - 1 >= 0) dp[c1 + 2][c2 - 1] = -1;
+    if (c1 + 1 <= n && c2 + 2 <= m) dp[c1 + 1][c2 + 2] = -1;
+    if (c1 + 2 <= n && c2 + 1 <= m) dp[c1 + 2][c2 + 1] = -1;
+    //把马所在处及八个控制点设为雷区，用-1表示
+
+    if (dp[0][0] == -1)
+    {
+        printf("0\n");
+        return 0;
+    }
+    //初始点为-1的特殊情况
+
+    dp[0][0] = 1;               //起点初始化：走到起点的路径数为一
+
+    for (int i = 0;i <= n;i++)
+    {
+        for (int j = 0;j <= m;j++)
+        {
+            if (i == 0 && j == 0) continue;        //起点不用算
+
+            if (dp[i][j] == -1) continue;        //雷区不用算
+
+            long long from_up = 0;
+            long long from_left = 0;
+
+            if (i - 1 >= 0 && dp[i - 1][j] != -1)
+            {
+                from_up = dp[i - 1][j];        //存储上方路径数
+            }
+
+            if (j - 1 >= 0 && dp[i][j - 1] != -1)
+            {
+                from_left = dp[i][j - 1];        //存储左方路径数
+            }
+
+            dp[i][j] = from_up + from_left;        //加起来
+        }
+    }
+
+    printf("%lld\n", dp[n][m]);
+    return 0;
+}
